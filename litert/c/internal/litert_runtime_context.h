@@ -35,6 +35,7 @@ extern "C" {
 #include "tflite/c/c_api_types.h"
 
 typedef struct TfLiteTensor TfLiteTensor;
+typedef struct AHardwareBuffer AHardwareBuffer;
 
 /// A function table that contains LiteRT C APIs needed for Accelerators.
 ///
@@ -128,6 +129,11 @@ typedef struct LiteRtRuntimeContext {
                                               size_t* offset);
   LiteRtStatus (*get_tensor_buffer_custom_tensor_buffer_handle)(
       LiteRtTensorBuffer tensor_buffer, HwMemoryHandle* hw_memory_handle);
+  LiteRtStatus (*get_tensor_buffer_ahwb)(LiteRtTensorBuffer tensor_buffer,
+                                         AHardwareBuffer** ahwb);
+  LiteRtStatus (*get_tensor_buffer_dma_buf_buffer)(
+      LiteRtTensorBuffer tensor_buffer, void** dmabuf_buffer_addr,
+      int* dmabuf_buffer_fd);
   LiteRtStatus (*has_tensor_buffer_event)(LiteRtTensorBuffer tensor_buffer,
                                           bool* has_event);
   LiteRtStatus (*get_tensor_buffer_event)(LiteRtTensorBuffer tensor_buffer,

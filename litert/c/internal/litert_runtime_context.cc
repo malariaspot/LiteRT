@@ -71,6 +71,8 @@ LiteRtRuntimeContext* LrtGetRuntimeContext() {
       .get_tensor_buffer_gl_buffer = LiteRtGetTensorBufferGlBuffer,
       .get_tensor_buffer_custom_tensor_buffer_handle =
           LiteRtGetTensorBufferCustomTensorBufferHandle,
+      .get_tensor_buffer_ahwb = LiteRtGetTensorBufferAhwb,
+      .get_tensor_buffer_dma_buf_buffer = LiteRtGetTensorBufferDmaBufBuffer,
       .has_tensor_buffer_event = LiteRtHasTensorBufferEvent,
       .get_tensor_buffer_event = LiteRtGetTensorBufferEvent,
       .set_tensor_buffer_event = LiteRtSetTensorBufferEvent,

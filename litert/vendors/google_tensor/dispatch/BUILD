@@ -126,6 +126,7 @@ litert_dispatch_api(
     visibility = [
         "//litert:litert_public",
         "//platforms/darwinn/tests/sdk_3p/litert_tools:__subpackages__",
+        "//research/drishti/benchmarking:__subpackages__",
     ],
     deps = [
         # copybara:uncomment "//litert/vendors/google_tensor/dispatch/google:litert_darwinn_runtime_options",

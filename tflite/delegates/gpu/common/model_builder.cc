@@ -1374,6 +1374,32 @@ class FullyConnectedOperationParser : public TFLiteOperationParser {
       conv_attr.bias = attr.bias;
       conv->operation.type = ToString(OperationType::CONVOLUTION_2D);
       conv->operation.attributes = std::move(conv_attr);
+
+      // Conv2D preserves spatial dims with new channels. When TFLite's FC op
+      // produces a lower-rank output (e.g. 2D via keep_num_dims=false), the
+      // BHWC mapping differs from the conv output. Insert a reshape to match
+      // the expected shape, mirroring the runtime-weight path above.
+      BHWC conv_output_shape = input->tensor.shape;
+      conv_output_shape.c = attr.weights.shape.o;
+      const TfLiteTensor* output_tensor = reader->GetOutputTensor(0);
+      BHWC output_shape;
+      RETURN_IF_ERROR(ExtractTensorShape(*output_tensor, &output_shape));
+      if (conv_output_shape != output_shape) {
+        Value* copy_value = graph->NewValue();
+        copy_value->tensor.type = input->tensor.type;
+        copy_value->tensor.shape = conv_output_shape;
+        Node* node_reshape = graph->NewNode();
+        node_reshape->operation.type = ToString(OperationType::RESHAPE);
+        ReshapeAttributes reshape_attr;
+        reshape_attr.new_shape = output_shape;
+        node_reshape->operation.attributes = reshape_attr;
+        RETURN_IF_ERROR(graph->SetProducer(conv->id, copy_value->id));
+        RETURN_IF_ERROR(graph->AddConsumer(node_reshape->id, copy_value->id));
+        RETURN_IF_ERROR(reader->AddOutputs(node_reshape));
+        RETURN_IF_ERROR(
+            MaybeFuseActivation(tf_options->activation, graph, conv));
+        return absl::OkStatus();
+      }
     } else {
       conv->operation.type = ToString(OperationType::FULLY_CONNECTED);
       conv->operation.attributes = std::move(attr);
